@@ -1,0 +1,39 @@
+name: Temporary Linux Verification for R01-T052..T055
+
+on:
+  push:
+    branches:
+      - "verify/linux-checks"
+
+jobs:
+  verify-all:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y busybox strace fd-find hyperfine bats
+
+      - name: Verify R01-T052
+        run: bash work/R01-T052/check.sh
+
+      - name: Verify R01-T053 and affinity check
+        run: |
+          bash work/R01-T053/check.sh
+          echo "=== Affinity check (taskset -c 0) ==="
+          taskset -c 0 nproc
+          taskset -c 0 nproc --all
+
+      - name: Verify R01-T054
+        run: bash work/R01-T054/check.sh
+
+      - name: Verify R01-T055 and 2~0p probe
+        run: |
+          bats work/R01-T055/test.bats
+          echo "=== Probe GNU sed 2~0p on seq 10 ==="
+          set +e
+          seq 10 | sed -n '2~0p'
+          echo "exit_code=$?"
