@@ -78,7 +78,9 @@ fi
   "${BASH_BIN}" -c '
     shopt -s globstar dotglob nullglob
     for p in **; do
-      [ -f "$p" ] && printf "%s\n" "$p"
+      if [ -f "$p" ]; then
+        printf "%s\n" "$p"
+      fi
     done
   ' 2>"${OUT}/globstar.err" | sed 's|^\./||' | sort > "${OUT}/globstar.txt"
 
@@ -135,7 +137,7 @@ if command -v hyperfine >/dev/null 2>&1; then
     cd "${TREE}"
     hyperfine --warmup 2 --runs 5 --ignore-failure \
       "find . -type f" \
-      "${BASH_BIN} -c 'shopt -s globstar dotglob nullglob; for p in **; do [ -f \"\$p\" ] && printf \"%s\n\" \"\$p\"; done'" \
+      "${BASH_BIN} -c 'shopt -s globstar dotglob nullglob; for p in **; do if [ -f \"\$p\" ]; then printf \"%s\n\" \"\$p\"; fi; done'" \
       "${FD_BIN} -t f -H ." \
       "python3 -c 'import os; [print(os.path.join(d,f)) for d,_,fs in os.walk(\".\") for f in fs if os.path.isfile(os.path.join(d,f))]'"
   )

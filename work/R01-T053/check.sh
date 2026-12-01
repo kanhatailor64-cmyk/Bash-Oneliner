@@ -38,8 +38,8 @@ fi
 echo "PASS: nproc (${NPROC_USABLE}) <= nproc --all (${NPROC_ALL})."
 
 if command -v strace >/dev/null 2>&1; then
-  echo "=== strace -e trace=openat lscpu (filtered for /proc and /sys/devices/system/cpu) ==="
-  strace -e trace=openat lscpu 2>&1 >/dev/null | grep -E '/proc/cpuinfo|/sys/devices/system/cpu' || true
+  echo "=== strace -y -e trace=openat lscpu (filtered for /proc and /sys/devices/system/cpu) ==="
+  strace -y -e trace=openat lscpu 2>&1 >/dev/null | grep -E '/proc|/sys/devices/system/cpu' | head -n 40 || true
 else
   echo "INFO: strace not installed; skipping openat trace"
 fi

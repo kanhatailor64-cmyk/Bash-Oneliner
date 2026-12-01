@@ -23,6 +23,8 @@ jobs:
       - name: Verify R01-T053 and affinity check
         run: |
           bash work/R01-T053/check.sh
+          echo "=== strace -e trace=openat lscpu (unfiltered tail) ==="
+          strace -e trace=openat lscpu 2>&1 >/dev/null | grep -E 'cpuinfo|/sys/devices/system/cpu|online|possible|present' | head -n 40 || true
           echo "=== Affinity check (taskset -c 0) ==="
           taskset -c 0 nproc
           taskset -c 0 nproc --all
