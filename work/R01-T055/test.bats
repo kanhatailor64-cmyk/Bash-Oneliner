@@ -64,6 +64,18 @@ teardown() {
   [ "$output" = $'5\n8' ]
 }
 
+@test "GNU sed 2~0p (step=0) prints only line 2" {
+  run "${GNU_SED}" -n '2~0p' "${FIXTURE_10}"
+  [ "$status" -eq 0 ]
+  [ "$output" = "2" ]
+}
+
+@test "awk NR==2 matches GNU sed 2~0p" {
+  run awk 'NR==2' "${FIXTURE_10}"
+  [ "$status" -eq 0 ]
+  [ "$output" = "2" ]
+}
+
 @test "File shorter than step (seq 2 with 0~3p and awk NR%3==0) prints nothing" {
   run "${GNU_SED}" -n '0~3p' "${FIXTURE_SHORT}"
   [ "$status" -eq 0 ]
